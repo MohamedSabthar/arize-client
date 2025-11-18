@@ -1,0 +1,1076 @@
+openapi: 3.0.0
+info:
+  title: Arize-Phoenix REST API
+  version: "1.0"
+paths:
+  /v1/projects/{project_identifier}/spans/otlpv1:
+    get:
+      tags:
+      - spans
+      summary: Search spans with simple filters (no DSL)
+      description: Return spans within a project filtered by time range. Supports
+        cursor-based pagination.
+      operationId: spanSearch
+      parameters:
+      - name: project_identifier
+        in: path
+        description: "The project identifier: either project ID or project name. If\
+          \ using a project name, it cannot contain slash (/), question mark (?),\
+          \ or pound sign (#) characters."
+        required: true
+        style: simple
+        explode: false
+        schema:
+          title: Project Identifier
+          type: string
+          description: "The project identifier: either project ID or project name.\
+            \ If using a project name, it cannot contain slash (/), question mark\
+            \ (?), or pound sign (#) characters."
+      - name: cursor
+        in: query
+        description: Pagination cursor (Span Global ID)
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: Cursor
+          type: string
+          description: Pagination cursor (Span Global ID)
+          nullable: true
+      - name: limit
+        in: query
+        description: Maximum number of spans to return
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: Limit
+          maximum: 1000
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          description: Maximum number of spans to return
+          default: 100
+      - name: start_time
+        in: query
+        description: Inclusive lower bound time
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: Start Time
+          type: string
+          description: Inclusive lower bound time
+          format: date-time
+          nullable: true
+      - name: end_time
+        in: query
+        description: Exclusive upper bound time
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: End Time
+          type: string
+          description: Exclusive upper bound time
+          format: date-time
+          nullable: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtlpSpansResponseBody'
+        "403":
+          description: Forbidden
+          content:
+            text/plain:
+              schema:
+                type: string
+        "404":
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                type: string
+        "422":
+          description: Unprocessable Entity
+          content:
+            text/plain:
+              schema:
+                type: string
+  /v1/projects/{project_identifier}/spans:
+    get:
+      tags:
+      - spans
+      summary: List spans with simple filters (no DSL)
+      description: Return spans within a project filtered by time range. Supports
+        cursor-based pagination.
+      operationId: getSpans
+      parameters:
+      - name: project_identifier
+        in: path
+        description: "The project identifier: either project ID or project name. If\
+          \ using a project name, it cannot contain slash (/), question mark (?),\
+          \ or pound sign (#) characters."
+        required: true
+        style: simple
+        explode: false
+        schema:
+          title: Project Identifier
+          type: string
+          description: "The project identifier: either project ID or project name.\
+            \ If using a project name, it cannot contain slash (/), question mark\
+            \ (?), or pound sign (#) characters."
+      - name: cursor
+        in: query
+        description: Pagination cursor (Span Global ID)
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: Cursor
+          type: string
+          description: Pagination cursor (Span Global ID)
+          nullable: true
+      - name: limit
+        in: query
+        description: Maximum number of spans to return
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: Limit
+          maximum: 1000
+          minimum: 0
+          exclusiveMinimum: true
+          type: integer
+          description: Maximum number of spans to return
+          default: 100
+      - name: start_time
+        in: query
+        description: Inclusive lower bound time
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: Start Time
+          type: string
+          description: Inclusive lower bound time
+          format: date-time
+          nullable: true
+      - name: end_time
+        in: query
+        description: Exclusive upper bound time
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: End Time
+          type: string
+          description: Exclusive upper bound time
+          format: date-time
+          nullable: true
+      responses:
+        "200":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpansResponseBody'
+        "403":
+          description: Forbidden
+          content:
+            text/plain:
+              schema:
+                type: string
+        "404":
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                type: string
+        "422":
+          description: Unprocessable Entity
+          content:
+            text/plain:
+              schema:
+                type: string
+    post:
+      tags:
+      - spans
+      summary: Create spans
+      description: "Submit spans to be inserted into a project. If any spans are invalid\
+        \ or duplicates, no spans will be inserted."
+      operationId: createSpans
+      parameters:
+      - name: project_identifier
+        in: path
+        description: "The project identifier: either project ID or project name. If\
+          \ using a project name, it cannot contain slash (/), question mark (?),\
+          \ or pound sign (#) characters."
+        required: true
+        style: simple
+        explode: false
+        schema:
+          title: Project Identifier
+          type: string
+          description: "The project identifier: either project ID or project name.\
+            \ If using a project name, it cannot contain slash (/), question mark\
+            \ (?), or pound sign (#) characters."
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSpansRequestBody'
+        required: true
+      responses:
+        "202":
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateSpansResponseBody'
+        "400":
+          description: Bad Request
+          content:
+            text/plain:
+              schema:
+                type: string
+        "403":
+          description: Forbidden
+          content:
+            text/plain:
+              schema:
+                type: string
+        "404":
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                type: string
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/span_annotations:
+    post:
+      tags:
+      - spans
+      summary: Create span annotations
+      operationId: annotateSpans
+      parameters:
+      - name: sync
+        in: query
+        description: "If true, fulfill request synchronously."
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: Sync
+          type: boolean
+          description: "If true, fulfill request synchronously."
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnotateSpansRequestBody'
+        required: true
+      responses:
+        "200":
+          description: Span annotations inserted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnotateSpansResponseBody'
+        "403":
+          description: Forbidden
+          content:
+            text/plain:
+              schema:
+                type: string
+        "404":
+          description: Span not found
+          content:
+            text/plain:
+              schema:
+                type: string
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/spans/{span_identifier}:
+    delete:
+      tags:
+      - spans
+      summary: Delete a span by span_identifier
+      description: |-
+        Delete a single span by identifier.
+
+        **Important**: This operation deletes ONLY the specified span itself and does NOT
+        delete its descendants/children. All child spans will remain in the trace and
+        become orphaned (their parent_id will point to a non-existent span).
+
+        Behavior:
+        - Deletes only the target span (preserves all descendant spans)
+        - If this was the last span in the trace, the trace record is also deleted
+        - If the deleted span had a parent, its cumulative metrics (error count, token counts)
+          are subtracted from all ancestor spans in the chain
+
+        **Note**: This operation is irreversible and may create orphaned spans.
+      operationId: deleteSpan
+      parameters:
+      - name: span_identifier
+        in: path
+        description: "The span identifier: either a relay GlobalID or OpenTelemetry\
+          \ span_id"
+        required: true
+        style: simple
+        explode: false
+        schema:
+          title: Span Identifier
+          type: string
+          description: "The span identifier: either a relay GlobalID or OpenTelemetry\
+            \ span_id"
+      responses:
+        "204":
+          description: Successful Response
+        "403":
+          description: Forbidden
+          content:
+            text/plain:
+              schema:
+                type: string
+        "404":
+          description: Not Found
+          content:
+            text/plain:
+              schema:
+                type: string
+        "422":
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/document_annotations:
+    post:
+      tags:
+      - spans
+      summary: Annotate Span Documents
+      operationId: annotateSpanDocuments
+      parameters:
+      - name: sync
+        in: query
+        description: "If set to true, the annotations are inserted synchronously."
+        required: false
+        style: form
+        explode: true
+        schema:
+          title: Sync
+          type: boolean
+          description: "If set to true, the annotations are inserted synchronously."
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnotateSpanDocumentsRequestBody'
+        required: true
+      responses:
+        "200":
+          description: Span document annotation inserted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnotateSpanDocumentsResponseBody'
+        "403":
+          description: Forbidden
+          content:
+            text/plain:
+              schema:
+                type: string
+        "404":
+          description: Span not found
+          content:
+            text/plain:
+              schema:
+                type: string
+        "422":
+          description: Invalid request - non-empty identifier not supported
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  schemas:
+    AnnotateSpanDocumentsRequestBody:
+      title: AnnotateSpanDocumentsRequestBody
+      required:
+      - data
+      type: object
+      properties:
+        data:
+          title: Data
+          type: array
+          items:
+            $ref: '#/components/schemas/SpanDocumentAnnotationData'
+    AnnotateSpanDocumentsResponseBody:
+      title: AnnotateSpanDocumentsResponseBody
+      required:
+      - data
+      type: object
+      properties:
+        data:
+          title: Data
+          type: array
+          items:
+            $ref: '#/components/schemas/InsertedSpanDocumentAnnotation'
+    AnnotateSpansRequestBody:
+      title: AnnotateSpansRequestBody
+      required:
+      - data
+      type: object
+      properties:
+        data:
+          title: Data
+          type: array
+          items:
+            $ref: '#/components/schemas/SpanAnnotationData'
+    AnnotateSpansResponseBody:
+      title: AnnotateSpansResponseBody
+      required:
+      - data
+      type: object
+      properties:
+        data:
+          title: Data
+          type: array
+          items:
+            $ref: '#/components/schemas/InsertedSpanAnnotation'
+    AnnotationResult:
+      title: AnnotationResult
+      type: object
+      properties:
+        label:
+          title: Label
+          type: string
+          description: The label assigned by the annotation
+          nullable: true
+        score:
+          title: Score
+          type: number
+          description: The score assigned by the annotation
+          nullable: true
+        explanation:
+          title: Explanation
+          type: string
+          description: Explanation of the annotation result
+          nullable: true
+    CreateSpansRequestBody:
+      title: CreateSpansRequestBody
+      required:
+      - data
+      type: object
+      properties:
+        data:
+          title: Data
+          type: array
+          items:
+            $ref: '#/components/schemas/Span'
+    CreateSpansResponseBody:
+      title: CreateSpansResponseBody
+      required:
+      - total_queued
+      - total_received
+      type: object
+      properties:
+        total_received:
+          title: Total Received
+          type: integer
+          description: Total number of spans received
+        total_queued:
+          title: Total Queued
+          type: integer
+          description: Number of spans successfully queued for insertion
+    HTTPValidationError:
+      title: HTTPValidationError
+      type: object
+      properties:
+        detail:
+          title: Detail
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+    InsertedSpanAnnotation:
+      title: InsertedSpanAnnotation
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          title: Id
+          type: string
+          description: The ID of the inserted span annotation
+    InsertedSpanDocumentAnnotation:
+      title: InsertedSpanDocumentAnnotation
+      required:
+      - id
+      type: object
+      properties:
+        id:
+          title: Id
+          type: string
+          description: The ID of the inserted span document annotation
+    OtlpAnyValue:
+      title: OtlpAnyValue
+      type: object
+      properties:
+        array_value:
+          $ref: '#/components/schemas/OtlpArrayValue'
+        bool_value:
+          title: Bool Value
+          type: boolean
+          nullable: true
+        bytes_value:
+          title: Bytes Value
+          pattern: "^[A-Za-z0-9+/]*={0,2}$"
+          type: string
+          nullable: true
+        double_value:
+          title: Double Value
+          nullable: true
+          oneOf:
+          - type: number
+          - $ref: '#/components/schemas/OtlpDoubleValue'
+          - type: string
+        int_value:
+          title: Int Value
+          nullable: true
+          oneOf:
+          - maximum: 9223372036854776000
+            exclusiveMaximum: true
+            minimum: -9223372036854776000
+            type: integer
+          - pattern: "^-?[0-9]+$"
+            type: string
+        kvlist_value:
+          title: Kvlist Value
+          type: object
+          nullable: true
+        string_value:
+          title: String Value
+          type: string
+          nullable: true
+      additionalProperties: false
+    OtlpArrayValue:
+      title: OtlpArrayValue
+      type: object
+      properties:
+        values:
+          type: array
+          description: Array of values. The array may be empty (contain 0 elements).
+          nullable: true
+          items:
+            $ref: '#/components/schemas/OtlpAnyValue'
+      additionalProperties: false
+    OtlpDoubleValue:
+      title: OtlpDoubleValue
+      type: string
+      enum:
+      - Infinity
+      - -Infinity
+      - NaN
+    OtlpEvent:
+      title: OtlpEvent
+      type: object
+      properties:
+        attributes:
+          title: Attributes
+          type: array
+          description: attributes is a collection of attribute key/value pairs on
+            the event. Attribute keys MUST be unique (it is not allowed to have more
+            than one attribute with the same key).
+          nullable: true
+          items:
+            $ref: '#/components/schemas/OtlpKeyValue'
+        dropped_attributes_count:
+          title: Dropped Attributes Count
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+          description: "dropped_attributes_count is the number of dropped attributes.\
+            \ If the value is 0, then no attributes were dropped."
+          nullable: true
+        name:
+          title: Name
+          type: string
+          description: name of the event. This field is semantically required to be
+            set to non-empty string.
+          nullable: true
+        time_unix_nano:
+          title: Time Unix Nano
+          description: time_unix_nano is the time the event occurred. Value is UNIX
+            Epoch time in nanoseconds since 00:00:00 UTC on 1 January 1970.
+          nullable: true
+          oneOf:
+          - maximum: 18446744073709552000
+            exclusiveMaximum: true
+            minimum: 0
+            type: integer
+          - pattern: "^[0-9]+$"
+            type: string
+      additionalProperties: false
+    OtlpKeyValue:
+      title: OtlpKeyValue
+      type: object
+      properties:
+        key:
+          title: Key
+          type: string
+          nullable: true
+        value:
+          $ref: '#/components/schemas/OtlpAnyValue'
+      additionalProperties: false
+    OtlpKind:
+      title: OtlpKind
+      type: string
+      enum:
+      - SPAN_KIND_UNSPECIFIED
+      - SPAN_KIND_INTERNAL
+      - SPAN_KIND_SERVER
+      - SPAN_KIND_CLIENT
+      - SPAN_KIND_PRODUCER
+      - SPAN_KIND_CONSUMER
+    OtlpSpan:
+      title: OtlpSpan
+      type: object
+      properties:
+        attributes:
+          title: Attributes
+          type: array
+          description: |-
+            attributes is a collection of key/value pairs. Note, global attributes like server name can be set using the resource API. Examples of attributes:
+
+                "/http/user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_2) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.98 Safari/537.36"
+                "/http/server_latency": 300
+                "example.com/myattribute": true
+                "example.com/score": 10.239
+
+            The OpenTelemetry API specification further restricts the allowed value types:
+            https://github.com/open-telemetry/opentelemetry-specification/blob/main/specification/common/README.md#attribute
+            Attribute keys MUST be unique (it is not allowed to have more than one attribute with the same key).
+          nullable: true
+          items:
+            $ref: '#/components/schemas/OtlpKeyValue'
+        dropped_attributes_count:
+          title: Dropped Attributes Count
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+          description: "dropped_attributes_count is the number of attributes that\
+            \ were discarded. Attributes can be discarded because their keys are too\
+            \ long or because there are too many attributes. If this value is 0, then\
+            \ no attributes were dropped."
+          nullable: true
+        dropped_events_count:
+          title: Dropped Events Count
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+          description: "dropped_events_count is the number of dropped events. If the\
+            \ value is 0, then no events were dropped."
+          nullable: true
+        dropped_links_count:
+          title: Dropped Links Count
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+          description: "dropped_links_count is the number of dropped links after the\
+            \ maximum size was enforced. If this value is 0, then no links were dropped."
+          nullable: true
+        end_time_unix_nano:
+          title: End Time Unix Nano
+          description: |-
+            end_time_unix_nano is the end time of the span. On the client side, this is the time kept by the local machine where the span execution ends. On the server side, this is the time when the server application handler stops running.
+            Value is UNIX Epoch time in nanoseconds since 00:00:00 UTC on 1 January 1970.
+
+            This field is semantically required and it is expected that end_time >= start_time.
+          nullable: true
+          oneOf:
+          - maximum: 18446744073709552000
+            exclusiveMaximum: true
+            minimum: 0
+            type: integer
+          - pattern: "^[0-9]+$"
+            type: string
+        events:
+          title: Events
+          type: array
+          description: events is a collection of Event items. A span with no events
+            is valid.
+          nullable: true
+          items:
+            $ref: '#/components/schemas/OtlpEvent'
+        flags:
+          title: Flags
+          maximum: 4294967295
+          minimum: 0
+          type: integer
+          description: |-
+            Flags, a bit field.
+
+            Bits 0-7 (8 least significant bits) are the trace flags as defined in W3C Trace Context specification. To read the 8-bit W3C trace flag, use `flags & SPAN_FLAGS_TRACE_FLAGS_MASK`.
+
+            See https://www.w3.org/TR/trace-context-2/#trace-flags for the flag definitions.
+
+            Bits 8 and 9 represent the 3 states of whether a span's parent is remote. The states are (unknown, is not remote, is remote).
+            To read whether the value is known, use `(flags & SPAN_FLAGS_CONTEXT_HAS_IS_REMOTE_MASK) != 0`.
+            To read whether the span is remote, use `(flags & SPAN_FLAGS_CONTEXT_IS_REMOTE_MASK) != 0`.
+
+            When creating span messages, if the message is logically forwarded from another source with an equivalent flags fields (i.e., usually another OTLP span message), the field SHOULD be copied as-is. If creating from a source that does not have an equivalent flags field (such as a runtime representation of an OpenTelemetry span), the high 22 bits MUST be set to zero.
+            Readers MUST NOT assume that bits 10-31 (22 most significant bits) will be zero.
+
+            [Optional].
+          nullable: true
+        kind:
+          title: Kind
+          description: "Distinguishes between spans generated in a particular context.\
+            \ For example, two spans with the same name may be distinguished using\
+            \ `CLIENT` (caller) and `SERVER` (callee) to identify queueing latency\
+            \ associated with the span."
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/OtlpKind'
+          - maximum: 2147483647
+            minimum: -2147483648
+            type: integer
+          default: SPAN_KIND_INTERNAL
+        links:
+          title: Links
+          type: object
+          nullable: true
+        name:
+          title: Name
+          type: string
+          description: |-
+            A description of the span's operation.
+
+            For example, the name can be a qualified method name or a file name and a line number where the operation is called. A best practice is to use the same display name at the same call point in an application. This makes it easier to correlate spans in different traces.
+
+            This field is semantically required to be set to non-empty string. Empty value is equivalent to an unknown span name.
+
+            This field is required.
+          nullable: true
+        parent_span_id:
+          title: Parent Span Id
+          pattern: "^[A-Za-z0-9+/]*={0,2}$"
+          type: string
+          description: "The `span_id` of this span's parent span. If this is a root\
+            \ span, then this field must be empty. The ID is an 8-byte array."
+          nullable: true
+        span_id:
+          title: Span Id
+          pattern: "^[A-Za-z0-9+/]*={0,2}$"
+          type: string
+          description: |-
+            A unique identifier for a span within a trace, assigned when the span is created. The ID is an 8-byte array. An ID with all zeroes OR of length other than 8 bytes is considered invalid (empty string in OTLP/JSON is zero-length and thus is also invalid).
+
+            This field is required.
+          nullable: true
+        start_time_unix_nano:
+          title: Start Time Unix Nano
+          description: |-
+            start_time_unix_nano is the start time of the span. On the client side, this is the time kept by the local machine where the span execution starts. On the server side, this is the time when the server's application handler starts running.
+            Value is UNIX Epoch time in nanoseconds since 00:00:00 UTC on 1 January 1970.
+
+            This field is semantically required and it is expected that end_time >= start_time.
+          nullable: true
+          oneOf:
+          - maximum: 18446744073709552000
+            exclusiveMaximum: true
+            minimum: 0
+            type: integer
+          - pattern: "^[0-9]+$"
+            type: string
+        status:
+          $ref: '#/components/schemas/OtlpStatus'
+        trace_id:
+          title: Trace Id
+          pattern: "^[A-Za-z0-9+/]*={0,2}$"
+          type: string
+          description: |-
+            A unique identifier for a trace. All spans from the same trace share the same `trace_id`. The ID is a 16-byte array. An ID with all zeroes OR of length other than 16 bytes is considered invalid (empty string in OTLP/JSON is zero-length and thus is also invalid).
+
+            This field is required.
+          nullable: true
+        trace_state:
+          title: Trace State
+          type: string
+          description: |-
+            trace_state conveys information about request position in multiple distributed tracing graphs. It is a trace_state in w3c-trace-context format: https://www.w3.org/TR/trace-context/#tracestate-header
+            See also https://github.com/w3c/distributed-tracing for more details about this field.
+          nullable: true
+      additionalProperties: false
+    OtlpSpansResponseBody:
+      title: OtlpSpansResponseBody
+      required:
+      - data
+      - next_cursor
+      type: object
+      properties:
+        data:
+          title: Data
+          type: array
+          items:
+            $ref: '#/components/schemas/OtlpSpan'
+        next_cursor:
+          title: Next Cursor
+          type: string
+          nullable: true
+      description: Paginated response where each span follows OTLP JSON structure.
+    OtlpStatus:
+      title: OtlpStatus
+      type: object
+      properties:
+        code:
+          title: Code
+          maximum: 2147483647
+          minimum: -2147483648
+          type: integer
+          description: The status code.
+          nullable: true
+        message:
+          title: Message
+          type: string
+          description: A developer-facing human readable error message.
+          nullable: true
+      additionalProperties: false
+    Span:
+      title: Span
+      required:
+      - context
+      - end_time
+      - name
+      - span_kind
+      - start_time
+      - status_code
+      type: object
+      properties:
+        id:
+          title: Id
+          type: string
+          description: "Span Global ID, distinct from the OpenTelemetry span ID"
+          default: ""
+        name:
+          title: Name
+          type: string
+          description: Name of the span operation
+        context:
+          $ref: '#/components/schemas/SpanContext'
+        span_kind:
+          title: Span Kind
+          type: string
+          description: Type of work that the span encapsulates
+        parent_id:
+          title: Parent Id
+          type: string
+          description: OpenTelemetry span ID of the parent span
+          nullable: true
+        start_time:
+          title: Start Time
+          type: string
+          description: Start time of the span
+          format: date-time
+        end_time:
+          title: End Time
+          type: string
+          description: End time of the span
+          format: date-time
+        status_code:
+          title: Status Code
+          type: string
+          description: Status code of the span
+        status_message:
+          title: Status Message
+          type: string
+          description: Status message
+          default: ""
+        attributes:
+          title: Attributes
+          type: object
+          additionalProperties: true
+          description: Span attributes
+        events:
+          title: Events
+          type: array
+          description: Span events
+          items:
+            $ref: '#/components/schemas/SpanEvent'
+    SpanAnnotationData:
+      title: SpanAnnotationData
+      required:
+      - annotator_kind
+      - name
+      - span_id
+      type: object
+      properties:
+        name:
+          title: Name
+          type: string
+          description: The name of the annotation
+        annotator_kind:
+          title: Annotator Kind
+          type: string
+          description: The kind of annotator used for the annotation
+          enum:
+          - LLM
+          - CODE
+          - HUMAN
+        result:
+          $ref: '#/components/schemas/AnnotationResult'
+        metadata:
+          title: Metadata
+          type: object
+          additionalProperties: true
+          description: Metadata for the annotation
+          nullable: true
+        identifier:
+          title: Identifier
+          type: string
+          description: "The identifier of the annotation. If provided, the annotation\
+            \ will be updated if it already exists."
+          default: ""
+        span_id:
+          title: Span Id
+          type: string
+          description: OpenTelemetry Span ID (hex format w/o 0x prefix)
+    SpanContext:
+      title: SpanContext
+      required:
+      - span_id
+      - trace_id
+      type: object
+      properties:
+        trace_id:
+          title: Trace Id
+          type: string
+          description: OpenTelemetry trace ID
+        span_id:
+          title: Span Id
+          type: string
+          description: OpenTelemetry span ID
+    SpanDocumentAnnotationData:
+      title: SpanDocumentAnnotationData
+      required:
+      - annotator_kind
+      - document_position
+      - name
+      - span_id
+      type: object
+      properties:
+        name:
+          title: Name
+          type: string
+          description: The name of the annotation
+        annotator_kind:
+          title: Annotator Kind
+          type: string
+          description: The kind of annotator used for the annotation
+          enum:
+          - LLM
+          - CODE
+          - HUMAN
+        result:
+          $ref: '#/components/schemas/AnnotationResult'
+        metadata:
+          title: Metadata
+          type: object
+          additionalProperties: true
+          description: Metadata for the annotation
+          nullable: true
+        identifier:
+          title: Identifier
+          type: string
+          description: "The identifier of the annotation. If provided, the annotation\
+            \ will be updated if it already exists."
+          default: ""
+        span_id:
+          title: Span Id
+          type: string
+          description: OpenTelemetry Span ID (hex format w/o 0x prefix)
+        document_position:
+          title: Document Position
+          type: integer
+          description: A 0 based index of the document. E.x. the first document during
+            retrieval is 0
+    SpanEvent:
+      title: SpanEvent
+      required:
+      - name
+      - timestamp
+      type: object
+      properties:
+        name:
+          title: Name
+          type: string
+          description: Name of the event
+        timestamp:
+          title: Timestamp
+          type: string
+          description: When the event occurred
+          format: date-time
+        attributes:
+          title: Attributes
+          type: object
+          additionalProperties: true
+          description: Event attributes
+    SpansResponseBody:
+      title: SpansResponseBody
+      required:
+      - data
+      - next_cursor
+      type: object
+      properties:
+        data:
+          title: Data
+          type: array
+          items:
+            $ref: '#/components/schemas/Span'
+        next_cursor:
+          title: Next Cursor
+          type: string
+          nullable: true
+    ValidationError:
+      title: ValidationError
+      required:
+      - loc
+      - msg
+      - type
+      type: object
+      properties:
+        loc:
+          title: Location
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationErrorLoc'
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+    LocOneOf1:
+      type: string
+    LocLocOneOf12:
+      type: integer
+    ValidationErrorLoc:
+      oneOf:
+      - $ref: '#/components/schemas/LocOneOf1'
+      - $ref: '#/components/schemas/LocLocOneOf12'
